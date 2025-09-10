@@ -161,7 +161,6 @@ class ContactGraspnet(nn.Module):
         # Convert from tf to torch ordering
         point_cloud = torch.transpose(point_cloud, 1, 2) # Now we have batch x channels (3 or 6) x num_points
 
-
         l0_xyz = point_cloud[:, :3, :]
         l0_points = point_cloud[:, 3:6, :] if self.input_normals else l0_xyz.clone()
 
@@ -177,8 +176,10 @@ class ContactGraspnet(nn.Module):
         l2_points = self.fp2(l2_xyz, l3_xyz, l2_points, l3_points)
         l1_points = self.fp1(l1_xyz, l2_xyz, l1_points, l2_points)
 
-        l0_points = l1_points
-        pred_points = l1_xyz
+        l0_points = l1_points 
+        pred_points = l1_xyz #TODO(lipeng): why this?
+
+
 
         # -- Heads -- #
         # Grasp Direction Head
@@ -193,7 +194,7 @@ class ContactGraspnet(nn.Module):
         projection = dot_product * grasp_dir_head_normed
         approach_dir_head_orthog = F.normalize(approach_dir_head - projection, p=2, dim=1)
 
-        # Grasp Width Head
+        # Grasp Width Head #TODO(lipeng)
         if self.model_config['dir_vec_length_offset']:
             raise NotImplementedError
             grasp_offset_head = F.normalize(grasp_dir_head, p=2, dim=1)
@@ -202,6 +203,8 @@ class ContactGraspnet(nn.Module):
 
         # Binary Segmentation Head
         binary_seg_head = self.binary_seg_head(l0_points)
+
+
 
         # -- Create end_points -- #
         # I don't think this is needed anymore
@@ -226,7 +229,7 @@ class ContactGraspnet(nn.Module):
 
         # -- Construct Output -- #
         # Get 6 DoF grasp pose
-        torch_bin_vals = self.get_bin_vals()
+        torch_bin_vals = self.get_bin_vals() #TODO(lipeng)
 
         # PyTorch equivalent of tf.gather_nd with conditional
         # I think the output should be B x N
@@ -237,6 +240,7 @@ class ContactGraspnet(nn.Module):
             # offset_bin_pred_vals = torch.gather(torch_bin_vals, 1, argmax_indices)
         else:
             offset_bin_pred_vals = grasp_offset_head[:, 0, :]
+
 
         # TODO Start here
         pred_grasps_cam = self.build_6d_grasp(approach_dir_head_orthog.permute(0, 2, 1),
@@ -253,6 +257,7 @@ class ContactGraspnet(nn.Module):
 
         # Get pred offsets
         offset_pred = offset_bin_pred_vals
+
 
         # -- Values to compute loss on -- #
         # intermediates = {}

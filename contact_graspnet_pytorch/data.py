@@ -381,6 +381,24 @@ def load_graspnet_data(rgb_image_path):
 
     return depth, rgb, segmap, K
 
+
+def load_real_kinect_data(depth_image_path):
+
+    """
+    :param rgb_image_path: .png file path to depth image in graspnet dataset
+    :returns: (depth, rgb, segmap, K)
+    """
+    depth = np.array(Image.open(depth_image_path))/1000. # m to mm
+    segmap = np.array(Image.open(depth_image_path.replace('depth', 'label')))
+    rgb = np.array(Image.open(depth_image_path.replace('depth', 'rgb')))
+
+    K = np.array([[607.98657227, 0.,           641.99987793],
+                  [0.,           608.16827393, 363.78552246],
+                  [0.,           0.,                     1.]])
+
+    return depth, rgb, segmap, K
+
+
 def center_pc_convert_cam(cam_poses, batch_data):
     """
     Converts from OpenGL to OpenCV coordinates, computes inverse of camera pose and centers point cloud
